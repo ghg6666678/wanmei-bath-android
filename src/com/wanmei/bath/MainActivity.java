@@ -355,6 +355,39 @@ public class MainActivity extends android.app.Activity {
             runOnUiThread(() -> handleScheme(url));
         }
 
+        /**
+         * 拉起微信，返回是否成功发出 Intent（1=成功，0=失败）。
+         *
+         * 不用 getLaunchIntentForPackage / queryIntentActivities：Android 11+ 的包可见性
+         * 限制会让它们对未声明 <queries> 的包返回空，国产 ROM 还要「读取应用列表」权限；
+         * 实测授权了也拿不到 → 装了微信照样误报「未安装」。
+         * 改为直接点名微信启动 Activity：装了就 startActivity 成功，没装抛
+         * ActivityNotFoundException——不查询、不需要任何权限，结果就是真实结果。
+         * 也不靠前端 document.hidden 猜：微信冷启动 2–3 秒，1.5 秒定时器必误报。
+         */
+        @JavascriptInterface
+        public int openWechat() {
+            /* 第一路：点名组件，不查询包、不需要「读取应用列表」权限 */
+            try {
+                android.content.Intent i = new android.content.Intent();
+                i.setClassName("com.tencent.mm", "com.tencent.mm.ui.LauncherUI");
+                i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return 1;
+            } catch (Exception ignored) { }
+            /* 第二路：weixin:// scheme 兜底（组件名变了但 scheme 仍注册时有效） */
+            try {
+                android.content.Intent i = new android.content.Intent(
+                        android.content.Intent.ACTION_VIEW, android.net.Uri.parse("weixin://"));
+                i.addCategory(android.content.Intent.CATEGORY_BROWSABLE);
+                i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return 1;
+            } catch (Exception ignored) { }
+            /* 两路都失败 —— 前端提示手动打开，不假装成功 */
+            return 0;
+        }
+
         /** 用系统浏览器打开（下载页、镜像、项目主页），不占用 App 自己的 WebView */
         @JavascriptInterface
         public void openExternal(String url) {

@@ -2896,11 +2896,18 @@ $('#rowBalTh').onclick = () => {
 $('#payClose').onclick = hideSheet;
 $('#payWx').onclick = () => {
   hideSheet();
-  if (__native()) __native().openUrl('weixin://');
-  else location.href = 'weixin://';
-  setTimeout(() => {
-    if (!document.hidden) toast('未打开微信，请确认已安装', true);
-  }, 1500);
+  const nat = __native();
+  if (nat && nat.openWechat) {
+    /* 原生同步查 PackageManager 判断是否安装，再点名包名拉起。
+       不再用 document.hidden 定时器猜——微信冷启动 2–3 秒，1.5 秒时本页可能
+       还没切后台，会误报「未安装」。装了就静默拉起，没装才提示。 */
+    try {
+      if (nat.openWechat() === 0) toast('没能自动打开微信，请手动打开，首页下拉就是小程序', true);
+    } catch (e) { toast('未能自动打开，请手动打开微信', true); }
+  } else {
+    location.href = 'weixin://';
+    toast('请手动打开微信 → 首页下拉 → 完美校园小程序');
+  }
 };
 
 /* ---------- 弹层/导航 ---------- */
@@ -4029,14 +4036,14 @@ $('#guideOk').onclick = closeGuide;
    浏览器里没有原生桥，拉不起微信，就给一句指引。 */
 $('#guideWx').onclick = () => {
   const nat = __native();
-  if (!nat || !nat.openUrl) {
+  if (!nat || !nat.openWechat) {
     toast('请在微信中搜索小程序「完美校园」');
     return;
   }
-  nat.openUrl('weixin://');
-  setTimeout(() => {
-    if (!document.hidden) toast('未打开微信，请确认已安装', true);
-  }, 1500);
+  /* 同 payWx：原生同步判定安装 + 点名包名拉起，不用定时器猜可见性 */
+  try {
+    if (nat.openWechat() === 0) toast('没能自动打开微信，请手动打开，首页下拉就是小程序', true);
+  } catch (e) { toast('未能自动打开，请手动打开微信', true); }
 };
 
 /* 时间线锚点：偶发问题最需要的是「这次启动发生了什么」，而不是只有失败那几秒 */
