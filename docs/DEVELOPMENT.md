@@ -2239,3 +2239,17 @@ CREATE POLICY feedback_insert_public ON feedback FOR INSERT TO authenticated, an
 
 另外**两份源的链接都必须写绝对地址**：Android 侧清洗会丢掉相对/锚点 href，网页端侧相对路径会指向 `web.yuezao.org`（那里没有 `feedback.html`）。生成器把指向 `privacy-android.html#sN` 的绝对锚点在官网上还原成页内 `#sN`，应用内则保留绝对地址交给系统浏览器；应用内的点击拦截见 12.33。
 
+
+## 17. 许可变更为 GPL-3.0-or-later（2026-12-17）
+
+原先使用的是仓库自带的自定义许可（「允许自用、修改、集成，禁止付费门槛、广告、公开发布修改版」）。它不是 OSI 认可的开源许可——「禁止公开发布修改版 / 禁止商业使用」与开源定义冲突（OSI 第 6 条：不得歧视使用领域）。现改为标准开源许可：
+
+- `LICENSE`：GNU GPL v3.0 官方全文；
+- `SPDX-License-Identifier: GPL-3.0-or-later`：所有源文件头（Java / Python / JS / HTML）与 `LICENSE` 对应；
+- `NOTICE`：新增——名称与图标的使用政策（“约澡”名称、图标、官网仅用于未修改的官方版本；修改版须改名、不得暗示官方认可）。这是 GPL §7(e) 允许保留的商标权，不是许可附加限制；
+- `README.md`、`CONTRIBUTING.md`、`.github/PULL_REQUEST_TEMPLATE.md`：许可段改写为 GPL-3.0-or-later；
+- `LICENSES/README.md`（旧的「单独授权」记录制度）：随旧许可一并删除。
+
+**为什么换**：GPL-3.0 保证「谁分发修改版，谁就必须把修改后的源码一起公开」——闭源改包、夹带私货的路被堵死；代价是 GPL 允许商业使用与广告（不能禁止，也不能在 GPL 里加额外限制）。原先的自定义许可能禁广告/禁付费墙，但不算开源、也不是标准文本。权衡后选择标准、可被 GitHub 识别、域名过期也不受影响的 GPL-3.0-or-later（or later 由 SPDX 头与 README 表达，LICENSE 正文用 GPL-3.0 原文）。
+
+**本次同时进行的其他改动**：无功能改动。两仓 README 的「许可」段同步改写；`web-app` 侧 README 的「许可与设计边界」中涉及旧许可的句子改为「设计边界 / 项目方向」表述（不批量、不代登录仍是项目本身的形态，不是许可限制）。

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # 手工构建 APK（不依赖 Gradle / Android Studio）
 #
 # 需要：

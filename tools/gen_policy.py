@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: GPL-3.0-or-later
 """隐私政策：两个源、五处产物。
 
     site/policy.json          Android 客户端政策（唯一权威，应用热更新拉它）

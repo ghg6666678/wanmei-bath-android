@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """打包后自检：确认 APK 里没有个人信息 / 登录凭证。
 
 用法：
